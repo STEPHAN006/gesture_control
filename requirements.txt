@@ -1,0 +1,8 @@
+# Fichier des dépendances pour le projet VisionControl
+# Installez avec: pip install -r requirements.txt
+
+opencv-python>=4.6.0
+mediapipe>=0.10.0
+kivy>=2.3.0
+pyautogui>=0.9.54
+numpy>=1.24.0,<2.0.0
