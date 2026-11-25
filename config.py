@@ -59,9 +59,22 @@ GESTURE_NONE = "Aucun"
 GESTURE_PALM_OPEN = "Paume ouverte (Activer)"
 GESTURE_FIST = "Poing fermé (Pause)"
 GESTURE_INDEX_POINTING = "Index pointé (Souris)"
-GESTURE_PINCH = "Pincement (Clic gauche)"
+GESTURE_CLICK_INDEX_PINKY = "Index + Auriculaire (Clic gauche)"
+GESTURE_PINCH = "Pincement (Clic alternatif)"
 GESTURE_TWO_FINGERS = "Deux doigts (Défilement)"
-GESTURE_THREE_FINGERS = "Trois doigts (Volume)"
+GESTURE_THREE_FINGERS = "Trois doigts (Volume 1 main)"
+
+# ====================================================================
+# Paramètres du Contrôle à Deux Mains (Volume axe X, Luminosité axe Y)
+# ====================================================================
+TWO_HANDS_X_MIN = 0.08   # Écart horizontal min pour volume à 0%
+TWO_HANDS_X_MAX = 0.55   # Écart horizontal max pour volume à 100%
+
+TWO_HANDS_Y_MIN = 0.05   # Écart vertical min pour luminosité à 10%
+TWO_HANDS_Y_MAX = 0.45   # Écart vertical max pour luminosité à 100%
+
+BRIGHTNESS_MIN_PERCENT = 10
+BRIGHTNESS_MAX_PERCENT = 100
 
 # ====================================================================
 # États du Contrôle PC

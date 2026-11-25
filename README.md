@@ -22,14 +22,15 @@ Ce projet est conçu pour des étudiants en informatique : chaque module est cou
 
 ## 2. Table des Gestes Reconnus
 
-| Geste | Doigts Levés | Action Déclenchée | Sécurité / Stabilisation |
+| Geste | Doigts Levés | Action Déclenchée | Ergonomie & Précision |
 |---|---|---|---|
-| **Paume ouverte** | 5 doigts levés | **Activer / Réactiver** le contrôle | Doit être maintenu 5 frames |
-| **Poing fermé** | 0 doigt levé | **Mettre en pause** le contrôle | Bloque immédiatement toute action souris |
-| **Index seul pointé** | 1 doigt (Index) | **Déplacer la souris** | Lissage par moyenne mobile + zone morte |
-| **Pincement pouce-index** | Pouce + Index proches | **Clic gauche** | Cooldown de 0.35 s anti-rebond |
+| **Paume ouverte** | 5 doigts levés | **Activer / Réactiver** le contrôle | Validation sur 5 frames consécutives |
+| **Poing fermé** | 0 doigt levé | **Mettre en pause** le contrôle | Bloque instantanément toute action souris |
+| **Index seul pointé** | 1 doigt (Index) | **Déplacer la souris** | Mouvement continu, lissé et sans latence |
+| **Index + Auriculaire** | 2 doigts (Index + Petit doigt) | **Clic gauche** | Le curseur s'arrête à sa position et clique |
 | **Deux doigts levés** | Index + Majeur | **Défilement (Scroll)** | Détection de translation verticale $\Delta y$ |
-| **Trois doigts levés** | 3 doigts | **Réglage du volume sonore** | Distance pouce-index mappée de 0 à 100% |
+| **Deux mains (Axe X)** | 2 mains (Index 1 & Index 2) | **Contrôle du Volume** | Écart horizontal $\Delta X$ mappé de 0% à 100% |
+| **Deux mains (Axe Y)** | 2 mains (Index 1 & Index 2) | **Contrôle de Luminosité** | Écart vertical $\Delta Y$ mappé de 10% à 100% |
 
 ---
 

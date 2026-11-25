@@ -187,25 +187,38 @@ Cette formule géométrique est remarquable : elle fonctionne **aussi bien pour 
 
 ---
 
-## 7. Distance Euclidienne et Détection du Pincement
+## 7. Clic gauche (Index + Auriculaire) et Contrôle 2 Mains (Volume X / Luminosité Y)
 
-Pour détecter le **clic gauche**, nous mesurons la proximité entre l'extrémité du pouce (point 4) et celle de l'index (point 8).
+### A. Le Clic "Index + Auriculaire" (Les Cornes 🤘)
+Pour cliquer précisément sur une cible (lien Chrome, bouton) :
+1. L'utilisateur pointe avec son index : le curseur se déplace fluidement.
+2. Lorsqu'il arrive sur sa cible, **il lève son auriculaire** (petit doigt) tout en maintenant l'index levé (majeur et annulaire restent repliés).
+3. Dès que l'auriculaire est levé :
+   - Le déplacement du curseur est **immédiatement figé** sur la cible (évite tout tremblement ou glissement au moment du clic).
+   - Un clic gauche matériel est émis à la position exacte où l'index s'est arrêté.
+   - Dès que le petit doigt est rabaissé, le déplacement de la souris reprend normalement.
 
-### Formule mathématique (Théorème de Pythagore) :
-
-$$d = \sqrt{(x_8 - x_4)^2 + (y_8 - y_4)^2}$$
-
-En Python :
 ```python
-import math
-
-def calculate_distance_2d(p1, p2):
-    delta_x = p2[0] - p1[0]
-    delta_y = p2[1] - p1[1]
-    return math.sqrt(delta_x**2 + delta_y**2)
+def is_rock_click_gesture(statut_doigts):
+    pouce, index, majeur, annulaire, auriculaire = statut_doigts
+    return index and auriculaire and not majeur and not annulaire
 ```
 
-Si $d < 0.05$ (coordonnées normalisées relatives à la largeur de l'image), nous considérons que l'utilisateur réalise un geste de pincement.
+### B. Contrôle à Deux Mains avec Exclusion Mutuelle Stricte (Volume vs Luminosité)
+Pour éviter tout conflit ou modification accidentelle, **le volume et la luminosité ne changent jamais simultanément**.
+
+Dès que 2 mains sont présentées, le système analyse l'écart initial pour verrouiller le mode :
+1. **Index sur la même hauteur ($\Delta X \ge \Delta Y$) -> Mode VOLUME verrouillé** :
+   - Seul l'écart horizontal $|x_{\text{index1}} - x_{\text{index2}}|$ agit sur le **Volume sonore**.
+   - **La luminosité reste strictement figée**.
+2. **Index espacés en hauteur ($\Delta Y > \Delta X$) -> Mode LUMINOSITÉ verrouillé** :
+   - Seul l'écart vertical $|y_{\text{index1}} - y_{\text{index2}}|$ agit sur la **Luminosité de l'écran**.
+   - **Le volume reste strictement figé**.
+3. **Réinitialisation automatique** :
+   - Dès qu'une main est retirée du champ, le verrouillage est libéré. L'utilisateur peut ainsi choisir un nouveau mode lors de la prochaine présentation des deux mains.
+
+$$\text{Volume} = \text{map}(|x_1 - x_2|, 0.08, 0.55, 0\%, 100\%)$$
+$$\text{Luminosité} = \text{map}(|y_1 - y_2|, 0.05, 0.45, 10\%, 100\%)$$
 
 ---
 

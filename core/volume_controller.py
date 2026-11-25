@@ -45,6 +45,22 @@ class VolumeController:
         """Retourne le message d'état du module audio."""
         return self.status_message
 
+    def calculate_volume_from_delta_x(self, delta_x):
+        """
+        Calcule le volume sonore à partir de l'écart horizontal (axe X) entre les deux index.
+        
+        :param delta_x: Écart horizontal absolu normalisé |x1 - x2|
+        :return: Pourcentage entier entre 0% et 100%
+        """
+        volume_pct = map_range(
+            delta_x,
+            config.TWO_HANDS_X_MIN,
+            config.TWO_HANDS_X_MAX,
+            0,
+            100
+        )
+        return int(volume_pct)
+
     def calculate_volume_from_landmarks(self, landmarks):
         """
         Calcule le pourcentage de volume (0 à 100%) à partir de l'écart pouce-index.
