@@ -4,6 +4,72 @@ VisionControl est une application de bureau pédagogique développée en **Pytho
 
 Ce projet est conçu pour des étudiants en informatique : chaque module est court, lisible, sans abstractions complexes, et directement reproductible à la main lors d'un examen ou d'une soutenance orale.
 
+## Démarrage rapide
+
+Le projet fonctionne principalement sous Linux avec Python 3.10 ou plus récent.
+
+```bash
+git clone <url-du-depot>
+cd GestureControl
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python main.py
+```
+
+Branchez la webcam avant le lancement. Dans l'interface, cliquez sur **Caméra**, puis sur **Activer Contrôle**. Le contrôle est désactivé par défaut pour éviter les mouvements involontaires de la souris. Pour quitter l'environnement virtuel, utilisez `deactivate`.
+
+## Prérequis système
+
+Sur Ubuntu, Debian ou Pop!_OS :
+
+```bash
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip pulseaudio-utils alsa-utils
+```
+
+Selon la configuration, l'accès à la webcam peut nécessiter :
+
+```bash
+sudo usermod -aG video "$USER"
+```
+
+Déconnectez-vous puis reconnectez-vous après cette commande. Les commandes `pactl` ou `amixer` sont utilisées pour le volume ; leur disponibilité peut varier selon votre distribution.
+
+## Modèle MediaPipe
+
+Le fichier `assets/models/hand_landmarker.task` est indispensable et est déjà inclus dans le dépôt. Il ne faut pas l'ajouter au `.gitignore`.
+
+S'il manque, téléchargez-le avec :
+
+```bash
+mkdir -p assets/models
+curl -L -o assets/models/hand_landmarker.task \
+  "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+```
+
+## Utilisation
+
+- **Paume ouverte** : active ou réactive le contrôle.
+- **Poing fermé** : met le contrôle en pause.
+- **Index seul** : déplace la souris.
+- **Index + auriculaire** : clic gauche.
+- **Index + majeur** : défilement vertical.
+- **Deux mains** : contrôle du volume ou de la luminosité.
+
+Le bouton d'arrêt d'urgence interrompt immédiatement le contrôle. Le mécanisme de sécurité de PyAutoGUI s'active également en déplaçant la souris dans un coin de l'écran.
+
+## Tests
+
+Depuis la racine du projet, avec l'environnement virtuel activé :
+
+```bash
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Les tests ne nécessitent normalement pas de webcam.
+
 ---
 
 ## 1. Technologies Utilisées

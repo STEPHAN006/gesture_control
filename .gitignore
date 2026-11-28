@@ -1,0 +1,43 @@
+# Python : fichiers générés
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environnements virtuels et packaging
+.venv/
+venv/
+env/
+ENV/
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Tests et outils de développement
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# Configuration locale et secrets
+.env
+.env.*
+!.env.example
+
+# Journaux et fichiers temporaires
+*.log
+*.tmp
+*.temp
+
+# Éditeurs et systèmes d'exploitation
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
