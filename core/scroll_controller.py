@@ -79,10 +79,12 @@ class ScrollController:
                 try:
                     self.uinput.write(e.EV_REL, e.REL_WHEEL, scroll_amount)
                     self.uinput.syn()
+                    self.previous_y = current_norm_y
+                    return scroll_amount
                 except Exception:
                     pass
 
-            # 2. Envoi PyAutoGUI pour X11
+            # 2. Envoi PyAutoGUI uniquement en repli (X11 / si uinput indisponible)
             try:
                 pyautogui.scroll(scroll_amount)
             except Exception:

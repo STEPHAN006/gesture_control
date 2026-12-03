@@ -15,9 +15,10 @@ from core.calibration import ScreenCalibrator
 # Tentative d'importation d'evdev pour le support natif Wayland / uinput
 try:
     import evdev
-    from evdev import UInput, ecodes as e
+    from evdev import UInput, AbsInfo, ecodes as e
     HAS_UINPUT = True
 except ImportError:
+    AbsInfo = None
     HAS_UINPUT = False
 
 
@@ -51,22 +52,26 @@ class MouseController:
         self.click_cooldown = config.CLICK_COOLDOWN_SECONDS
         self.is_active = False
 
-        # Position virtuelle courante pour le calcul des déplacements relatifs uinput
+        # Dernière position envoyée (utilisée pour la zone morte anti-tremblement)
         self.curr_x = None
         self.curr_y = None
+        self.deadzone_px = 2
 
         # Périphérique virtuel Linux uinput (pour Wayland / COSMIC)
         self.uinput = None
         self._init_uinput()
 
     def _init_uinput(self):
-        """Initialise le périphérique virtuel souris au niveau noyau si accessible."""
+        """Initialise le périphérique virtuel souris absolue au niveau noyau si accessible."""
         if not HAS_UINPUT:
             return
 
         try:
             cap = {
-                e.EV_REL: [e.REL_X, e.REL_Y, e.REL_WHEEL],
+                e.EV_ABS: [
+                    (e.ABS_X, AbsInfo(value=0, min=0, max=max(1, self.screen_width - 1), fuzz=0, flat=0, resolution=0)),
+                    (e.ABS_Y, AbsInfo(value=0, min=0, max=max(1, self.screen_height - 1), fuzz=0, flat=0, resolution=0)),
+                ],
                 e.EV_KEY: [e.BTN_LEFT, e.BTN_RIGHT, e.BTN_MIDDLE]
             }
             self.uinput = UInput(cap, name="visioncontrol-virtual-mouse")
@@ -93,27 +98,28 @@ class MouseController:
 
         target_x, target_y = self.calibrator.get_smoothed_screen_coordinates(norm_x, norm_y)
 
-        # 1. Envoi via uinput pour Linux Wayland (COSMIC Desktop, GNOME Wayland)
+        # Zone morte anti-tremblement pour stabiliser le curseur sur les cibles fines
+        if self.curr_x is not None and self.curr_y is not None:
+            if abs(target_x - self.curr_x) <= self.deadzone_px and abs(target_y - self.curr_y) <= self.deadzone_px:
+                return self.curr_x, self.curr_y
+
+        # 1. Envoi absolu via uinput pour Linux Wayland (COSMIC Desktop, GNOME Wayland)
         if self.uinput is not None:
-            if self.curr_x is None or self.curr_y is None:
+            try:
+                self.uinput.write(e.EV_ABS, e.ABS_X, int(target_x))
+                self.uinput.write(e.EV_ABS, e.ABS_Y, int(target_y))
+                self.uinput.syn()
                 self.curr_x = target_x
                 self.curr_y = target_y
-            else:
-                dx = int(target_x - self.curr_x)
-                dy = int(target_y - self.curr_y)
-                if dx != 0 or dy != 0:
-                    try:
-                        self.uinput.write(e.EV_REL, e.REL_X, dx)
-                        self.uinput.write(e.EV_REL, e.REL_Y, dy)
-                        self.uinput.syn()
-                        self.curr_x = target_x
-                        self.curr_y = target_y
-                    except Exception:
-                        pass
+                return target_x, target_y
+            except Exception:
+                pass
 
-        # 2. Envoi via PyAutoGUI (pour X11 / fallback)
+        # 2. Envoi via PyAutoGUI uniquement en repli (X11 / si uinput indisponible)
         try:
             pyautogui.moveTo(target_x, target_y)
+            self.curr_x = target_x
+            self.curr_y = target_y
         except Exception:
             pass
 
@@ -132,9 +138,7 @@ class MouseController:
         if (temps_actuel - self.last_click_time) < self.click_cooldown:
             return False
 
-        clic_reussi = False
-
-        # 1. Clic matériel via uinput (compatible Wayland)
+        # 1. Clic matériel via uinput (compatible Wayland, sans déplacer le curseur)
         if self.uinput is not None:
             try:
                 self.uinput.write(e.EV_KEY, e.BTN_LEFT, 1)
@@ -142,20 +146,18 @@ class MouseController:
                 time.sleep(0.015)
                 self.uinput.write(e.EV_KEY, e.BTN_LEFT, 0)
                 self.uinput.syn()
-                clic_reussi = True
+                self.last_click_time = temps_actuel
+                return True
             except Exception:
                 pass
 
-        # 2. Clic via PyAutoGUI (fallback)
+        # 2. Clic via PyAutoGUI uniquement en repli (X11 / si uinput indisponible)
         try:
             pyautogui.click()
-            clic_reussi = True
-        except Exception:
-            pass
-
-        if clic_reussi:
             self.last_click_time = temps_actuel
             return True
+        except Exception:
+            pass
 
         return False
 
